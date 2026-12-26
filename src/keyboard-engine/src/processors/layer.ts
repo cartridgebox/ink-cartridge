@@ -63,16 +63,13 @@ export function createLayerProcessor<TComponent>(): ProcessorInput<TComponent> {
           );
         if (activeElements.length === 0) continue;
 
+        // A focus target's penetration rules apply only to that target's own
+        // bindings (filtered in handlerElementBindings); promoting them to the
+        // layer would hide the key from sibling elements.
         const penetrated = ctx.eventNames.filter((name) =>
-          activeElements.some(({ keyboard }) => {
-            const targets = collectElementFocusTargets(keyboard);
-            return (
-              keyMatchesRule(name, keyboard.penetrationKeys, ctx.conditions) ||
-              targets.some((t) =>
-                keyMatchesRule(name, t.penetrationKeys, ctx.conditions),
-              )
-            );
-          }),
+          activeElements.some(({ keyboard }) =>
+            keyMatchesRule(name, keyboard.penetrationKeys, ctx.conditions),
+          ),
         );
         const available = ctx.eventNames.filter(
           (name) => !penetrated.includes(name),

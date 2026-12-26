@@ -216,7 +216,11 @@ export interface ModalMissOptions {
  * as transparent within a specific focus target.
  */
 export interface PenetrationOptions {
-  /** If provided, penetrates only within the named focus target. */
+  /**
+   * If provided, penetrates only within the named focus target: only that
+   * target's bindings skip the key, and other elements in the same layer
+   * still receive it. The target must be active for the rule to apply.
+   */
   focusId?: string | FocusRef;
   /**
    * Optional condition callback. When provided, the key is only transparent
