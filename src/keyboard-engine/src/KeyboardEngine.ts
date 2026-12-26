@@ -1188,8 +1188,9 @@ export default class KeyboardEngine<TComponent = unknown> {
 
   /**
    * Mark keys as transparent on the current layer. When a transparent key
-   * reaches the layer (or the named focus target), the layer's own bindings
-   * are skipped and the key continues to layers below.
+   * reaches the layer, the layer's bindings are skipped and the key continues
+   * to layers below. With `focusId`, only that focus target's bindings are
+   * skipped; other elements in the same layer still receive the key.
    *
    * Penetration means **pass-through**, not blocking — the key is only
    * released, never consumed. Penetration rules are checked before bindings

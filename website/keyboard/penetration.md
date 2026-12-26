@@ -53,9 +53,11 @@ useEffect(() => penetration(['tab'], { when: () => !isEditing }), [penetration])
 ## Scoping
 
 ```tsx
-// Release only while that focus target is active
+// Release only inside that focus target (while it is active)
 useEffect(() => penetration(['escape'], { focusId: 'searchInput' }), [penetration])
 ```
+
+With `focusId`, the rule lives on the focus target: only that target's own bindings skip the key; other elements in the same layer (and element-level bindings) still receive it. The rule is ignored while the target is inactive.
 
 Inside a layer element, `useKeyboard().penetration()` injects `elementId` automatically — you never pass it by hand.
 
@@ -65,7 +67,7 @@ Within a layer the order is **bindings → penetration → stop**, so penetratio
 
 ## Options
 
-- `focusId` {string | FocusRef} Release only while that focus target is active; `FocusRef` is `{ group, focusId }`.
+- `focusId` {string | FocusRef} Release only within that focus target: only its bindings skip the key, and the target must be active; `FocusRef` is `{ group, focusId }`.
 - `when` {(() => boolean) | string} Condition guard — callback or registered named condition id.
 - `elementId` {string} Which element the rule applies to; injected by the hook inside layer elements.
 

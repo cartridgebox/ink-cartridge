@@ -1,7 +1,7 @@
 ---
 "@cartridge-engine/keyboard-engine": minor
 ---
-Rename the composition swallow option, fix chain restarts and screen scoping, give layer sequences priority over sibling bindings, let the mouse GC cleanup registry collect the instance, reassemble mouse reports split across reads, apply `when` to sequences that also have `focusId` or `stopsWorkingAfterLayerAppearing`, treat real focus changes as the boundary for pending sequences, and settle pending mouse waits when the instance is destroyed.
+Rename the composition swallow option, fix chain restarts and screen scoping, give layer sequences priority over sibling bindings, let the mouse GC cleanup registry collect the instance, reassemble mouse reports split across reads, apply `when` to sequences that also have `focusId` or `stopsWorkingAfterLayerAppearing`, treat real focus changes as the boundary for pending sequences, settle pending mouse waits when the instance is destroyed, and keep focus-target penetration scoped to its own target.
 
 ### Added
 None
@@ -22,6 +22,7 @@ None
 - A sequence gated off by `when` no longer starts when it also has `focusId` or `stopsWorkingAfterLayerAppearing`. Those options returned early and skipped the `when` check, so the sequence swallowed the first key and the plain binding never saw it. The gates are now ANDed, matching the documented `when` relationship.
 
 - `Mouse.destroy()` now aborts a lifecycle signal shared with the event streams and convenience methods, so a parked `eventsOf` / `stream` / `debouncedMoveEvents` iterator and `waitForClick` / `waitForInput` / `getMousePosition` reject immediately with a `MouseError` instead of hanging on listeners that `destroy()` removed. A stream created after destroy rejects immediately as well.
+- A focus-target penetration rule (`penetration(keys, { focusId })`) no longer hides the key from the rest of its layer. The layer processor folded every active focus target's `penetrationKeys` into layer-wide `penetrated`, so a target-scoped rule emptied `available` for sibling elements and skipped the whole layer when it was the only event name. Layer-wide filtering now reads only element-level `keyboard.penetrationKeys`; the target's own bindings still skip the key through `fAvailable` in `handlerElementBindings`.
 
 ### Breaking Changes
 - `KeyReleaseWhenChainInterrupted` is no longer read. Rename every occurrence to `SwallowKeyWhenChainInterrupted`; the value semantics are unchanged (`true` = swallow the breaking key).
@@ -37,3 +38,4 @@ None
 - `src/keyboard-engine/tests/engine/base/sequence-when-filter.test.ts` covers `focusId` and `stopsWorkingAfterLayerAppearing` with `when=false` on a page, the `when=true` control, and `focusId` inside a layer element.
 - `src/keyboard-engine/tests/engine/base/focus-pending-consistency.test.ts` covers no-op vs real focus changes (including unknown targets/groups and groups that already or do not yet hold focus), named groups, focus-target auto-activation, page/element Tab rotation (including not clearing a sibling element's pending), the continuation re-check, and layer appearance; `LayerManager.test.ts` expectations now use a real focus change instead of a no-op call.
 - `src/keyboard-engine/tests/xterm-mouse/core/base/mouse-destroy-settles.test.ts` starts each stream/wait, destroys the Mouse, and asserts prompt rejection with fail-fast race guards, plus the user signal path and idempotent destroy; removing the lifecycle abort or either signal wiring turns the corresponding tests red.
+- `src/keyboard-engine/tests/processors/base/layer-focus-penetration.test.ts` covers a sibling binding a key penetrated by another element's focus target in both element orders, the target's own binding staying skipped while the page receives the key, a multi-name event where another name remains, named focus groups, element-level penetration staying layer-wide, non-matching keys still broadcasting to every element, and a `when: false` target rule; restoring the target check in `layer.ts` turns four tests red.

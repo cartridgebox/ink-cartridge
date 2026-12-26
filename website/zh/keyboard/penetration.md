@@ -53,9 +53,11 @@ useEffect(() => penetration(['tab'], { when: () => !isEditing }), [penetration])
 ## 限定作用范围
 
 ```tsx
-// 仅当该焦点目标处于激活状态时才放行
+// 只在该焦点目标内放行（目标需处于激活状态）
 useEffect(() => penetration(['escape'], { focusId: 'searchInput' }), [penetration])
 ```
+
+带 `focusId` 时，规则写在焦点目标上：只有该目标自己的绑定会跳过这个键，同层的其他元素（以及元素级绑定）仍然能收到它。目标未激活时规则不生效。
 
 在图层元素内调用 `useKeyboard().penetration()` 时，`elementId` 由 Hook 自动注入，无需手写。
 
@@ -65,7 +67,7 @@ useEffect(() => penetration(['escape'], { focusId: 'searchInput' }), [penetratio
 
 ## Options
 
-- `focusId` {string | FocusRef} 只在该焦点目标激活时放行；`FocusRef` 为 `{ group, focusId }`。
+- `focusId` {string | FocusRef} 只在指定焦点目标内生效（仅该目标的绑定跳过该键，目标需处于激活状态）；`FocusRef` 为 `{ group, focusId }`。
 - `when` {(() => boolean) | string} 条件守卫，回调或已注册的命名条件 id。
 - `elementId` {string} 规则作用于哪个元素；图层元素内由 Hook 自动注入。
 
