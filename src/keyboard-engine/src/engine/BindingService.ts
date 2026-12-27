@@ -559,24 +559,35 @@ export default class BindingService<TComponent = unknown> {
 
     const isOverlayOwner = typeof owner === "string";
     const firstKey = keys[0];
+    const ownerName = componentName(owner);
+    const error =
+      `[keyboard-engine] ${isOverlayOwner ? `Overlay "${ownerName}"` : `Component "${ownerName}"`} ` +
+      `attempted to bind sequence [${keys.join(", ")}] via boundSequence, ` +
+      `but the first key "${firstKey}" is already declared in globalSequence ` +
+      `with cover: false, so overriding is not allowed.`;
+
     for (const gs of this.state.globalSequencesRef) {
-      if (gs.cover !== false) continue;
-      if (gs.keys[0] !== firstKey) continue;
-      if (isOverlayOwner) {
-        if (!(gs.affectLayer ?? false)) continue;
-      } else {
-        const cat = gs.category;
-        if (cat !== undefined && cat !== "*") {
-          if (Array.isArray(cat) && !cat.includes(owner)) continue;
+      if (gs.cover === false && gs.keys[0] === firstKey) {
+        if (isOverlayOwner) {
+          if (gs.affectLayer) {
+            throw new Error(error);
+          } else {
+            continue;
+          }
+        } else {
+          const cat = gs.category;
+          if (gs.affectLayer) {
+            continue;
+          }
+          if (cat === undefined || cat === "*") {
+            throw new Error(error);
+          } else {
+            if (!Array.isArray(cat) || cat.includes(owner)) {
+              throw new Error(error);
+            }
+          }
         }
       }
-      const ownerName = componentName(owner);
-      throw new Error(
-        `[keyboard-engine] ${isOverlayOwner ? `Overlay "${ownerName}"` : `Component "${ownerName}"`} ` +
-          `attempted to bind sequence [${keys.join(", ")}] via boundSequence, ` +
-          `but the first key "${firstKey}" is already declared in globalSequence ` +
-          `with cover: false, so overriding is not allowed.`,
-      );
     }
 
     const layer = this.getKeyboardInCurrentContext(owner, options?.elementId);
