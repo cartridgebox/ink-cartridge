@@ -46,8 +46,9 @@ export function focusMatches(
  * Check whether a normalized key name is covered by a list of key rules.
  *
  * A key is covered when any rule's key matches, AND the rule either has no
- * `when` condition or the condition evaluates to `true`. When all matching
- * rules have `when` returning `false`, the key is NOT covered.
+ * `when` condition or the condition evaluates to `true`. A rule whose `key`
+ * is `"*"` matches every key name, gated by the same `when` check. When all
+ * matching rules have `when` returning `false`, the key is NOT covered.
  */
 export function keyMatchesRule(
 	keyName: string,
@@ -55,7 +56,7 @@ export function keyMatchesRule(
 	conditions: Map<string, boolean>,
 ): boolean {
 	for (const rule of rules) {
-		if (rule.key === keyName) {
+		if (rule.key === keyName || rule.key === "*") {
 			if (checkWhen(rule.when, conditions)) return true;
 		}
 	}
