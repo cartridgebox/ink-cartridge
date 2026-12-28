@@ -1558,7 +1558,9 @@ export default class KeyboardEngine<TComponent = unknown> {
    * `active` is `false`. A stage groups equal-weight processors and runs as
    * one unit: each member gets to observe the event, and if any of them
    * returns `true` the event counts as consumed and the later stages are
-   * skipped.
+   * skipped. The stage list and each stage's members are snapshotted before
+   * dispatch, so structural pipeline changes made inside a processor take
+   * effect on the next call.
    * The default built-in pipeline runs in this order:
    *
    * `modal` → composition (`affectOverlay: true`) → global sequence
@@ -1592,10 +1594,12 @@ export default class KeyboardEngine<TComponent = unknown> {
   processKey(input: string, key: unknown): boolean {
     const ctx = this.buildPipelineContext(input, key);
 
+    const stages = this.state._processors.map((stage) => [...stage]);
+
     // A stage groups processors of equal weight, so it acts as one priority
     // layer: every member gets to observe the event before the stage is
     // consumed as a whole.
-    for (const stage of this.state._processors) {
+    for (const stage of stages) {
       let consumed = false;
       for (const processor of stage) {
         if (!processor.active) continue;
