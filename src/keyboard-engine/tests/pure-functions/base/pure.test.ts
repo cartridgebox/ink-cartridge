@@ -54,6 +54,34 @@ describe("keyMatchesRule", () => {
     ).toBe(false);
     expect(keyMatchesRule("y", [makeKeyRule("x")], conditions)).toBe(false);
   });
+
+  it("matches every key through the wildcard rule", () => {
+    const conditions = new Map<string, boolean>();
+    expect(keyMatchesRule("x", [makeKeyRule("*")], conditions)).toBe(true);
+    expect(
+      keyMatchesRule("ctrl+c", [makeKeyRule("*")], conditions),
+    ).toBe(true);
+    expect(keyMatchesRule("shift+s", [makeKeyRule("*")], conditions)).toBe(
+      true,
+    );
+  });
+
+  it("honors when on wildcard rules and keeps checking later rules", () => {
+    const conditions = new Map([["editing", true]]);
+    expect(
+      keyMatchesRule("x", [makeKeyRule("*", "editing")], conditions),
+    ).toBe(true);
+    expect(
+      keyMatchesRule("x", [makeKeyRule("*", () => false)], conditions),
+    ).toBe(false);
+    expect(
+      keyMatchesRule(
+        "x",
+        [makeKeyRule("*", () => false), makeKeyRule("x")],
+        conditions,
+      ),
+    ).toBe(true);
+  });
 });
 
 describe("tryMatchBindings", () => {
